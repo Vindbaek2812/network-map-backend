@@ -1,0 +1,9 @@
+services:
+  network-map-backend:
+    build: .
+    container_name: network-map-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"

@@ -58,6 +58,17 @@ func TestLoadEnvFileRejectsMalformedLine(t *testing.T) {
 	}
 }
 
+func TestLoadReadsUniFiInsecureTLSFlag(t *testing.T) {
+	t.Setenv("UNIFI_INSECURE_TLS", "true")
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("load config: %v", err)
+	}
+	if !cfg.UniFiInsecureTLS {
+		t.Fatal("expected UniFi insecure TLS flag to be enabled")
+	}
+}
+
 func restoreEnv(t *testing.T, key string) {
 	t.Helper()
 	old, existed := os.LookupEnv(key)

@@ -3,6 +3,7 @@ package unifi
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -19,25 +20,36 @@ import (
 )
 
 type Client struct {
-	baseURL  string
-	username string
-	password string
-	site     string
-	store    *store.Store
-	logger   *log.Logger
-	http     *http.Client
-	mu       sync.Mutex
-	known    map[string]model.Device
-	links    map[string]model.Connection
+	baseURL     string
+	username    string
+	password    string
+	site        string
+	store       *store.Store
+	logger      *log.Logger
+	http        *http.Client
+	mu          sync.Mutex
+	known       map[string]model.Device
+	links       map[string]model.Connection
+	insecureTLS bool
 }
 
 func New(baseURL, username, password, site string, data *store.Store, logger *log.Logger) *Client {
+	return NewWithTLS(baseURL, username, password, site, data, logger, false)
+}
+
+func NewWithTLS(baseURL, username, password, site string, data *store.Store, logger *log.Logger, insecureTLS bool) *Client {
 	jar, _ := cookiejar.New(nil)
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	if insecureTLS {
+		transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true} // Explicit opt-in for trusted LAN controllers with self-signed certificates.
+	}
 	return &Client{
 		baseURL: strings.TrimRight(baseURL, "/"), username: username, password: password,
 		site: site, store: data, logger: logger,
-		http:  &http.Client{Timeout: 15 * time.Second, Jar: jar},
-		known: make(map[string]model.Device), links: make(map[string]model.Connection),
+		http:        &http.Client{Timeout: 15 * time.Second, Jar: jar, Transport: transport},
+		known:       make(map[string]model.Device),
+		links:       make(map[string]model.Connection),
+		insecureTLS: insecureTLS,
 	}
 }
 
@@ -45,6 +57,9 @@ func (c *Client) Run(ctx context.Context, interval time.Duration) {
 	if c.baseURL == "" || c.username == "" || c.password == "" {
 		c.logger.Printf("UniFi integration disabled: UNIFI_URL, UNIFI_USERNAME, and UNIFI_PASSWORD are required")
 		return
+	}
+	if c.insecureTLS {
+		c.logger.Printf("WARNING: UniFi TLS certificate verification is disabled")
 	}
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()

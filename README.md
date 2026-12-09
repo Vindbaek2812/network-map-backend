@@ -31,6 +31,7 @@ Home Assistant and UniFi must be reachable from the container and use certificat
 | `UNIFI_URL` | unset | Base URL for the local UniFi OS console / Network Application |
 | `UNIFI_USERNAME` / `UNIFI_PASSWORD` | unset | UniFi controller account |
 | `UNIFI_SITE` | `default` | UniFi site name |
+| `UNIFI_INSECURE_TLS` | `false` | Skip UniFi TLS certificate verification; only use for a trusted LAN controller with a self-signed certificate |
 | `HA_URL` | unset | Home Assistant base URL, e.g. `http://homeassistant.local:8123` |
 | `HA_TOKEN` | unset | Home Assistant long-lived access token |
 | `HA_REFRESH_INTERVAL` | `5m` | Reconnect interval to refresh ZHA device/entity registries |

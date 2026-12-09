@@ -327,8 +327,8 @@ func buildSnapshot(
 	publicIDs := make(map[string]string)
 	addresses := make(map[string]string)
 	for _, device := range registryDevices {
-		address := zhaAddress(device)
-		if address == "" {
+		address, isZHA := zhaAddress(device)
+		if !isZHA || address == "" {
 			continue
 		}
 		zhaDevices[device.ID] = device
@@ -462,18 +462,13 @@ func (summary *deviceSummary) readMetrics(entityID string, state entityState) {
 	}
 }
 
-func zhaAddress(device registryDevice) string {
+func zhaAddress(device registryDevice) (string, bool) {
 	for _, identifier := range device.Identifiers {
 		if len(identifier) > 1 && strings.EqualFold(identifier[0], "zha") {
-			return identifier[1]
+			return identifier[1], true
 		}
 	}
-	for _, connection := range device.Connections {
-		if len(connection) > 1 && strings.EqualFold(connection[0], "mac") {
-			return connection[1]
-		}
-	}
-	return ""
+	return "", false
 }
 
 func addMetadata(metadata map[string]string, key, value string) {

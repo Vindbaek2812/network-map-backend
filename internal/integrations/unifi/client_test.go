@@ -65,6 +65,23 @@ func TestPollKeepsDisconnectedClientAndConnection(t *testing.T) {
 	}
 }
 
+func TestGetListCanUseOptInSelfSignedTLS(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"data":[{"mac":"aa:bb:cc:dd:ee:ff"}]}`))
+	}))
+	defer server.Close()
+
+	client := NewWithTLS(server.URL, "user", "pass", "default", store.New(), log.New(io.Discard, "", 0), true)
+	records, err := client.getList(context.Background(), "/devices")
+	if err != nil {
+		t.Fatalf("getList with explicit TLS opt-in: %v", err)
+	}
+	if len(records) != 1 || records[0]["mac"] != "aa:bb:cc:dd:ee:ff" {
+		t.Fatalf("unexpected controller records: %#v", records)
+	}
+}
+
 func findDeviceStatus(devices []model.Device, id string) model.Status {
 	for _, device := range devices {
 		if device.ID == id {

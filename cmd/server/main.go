@@ -29,7 +29,7 @@ func main() {
 	defer stop()
 
 	if cfg.UniFiURL != "" || cfg.UniFiUsername != "" || cfg.UniFiPassword != "" {
-		client := unifi.New(cfg.UniFiURL, cfg.UniFiUsername, cfg.UniFiPassword, cfg.UniFiSite, data, logger)
+		client := unifi.NewWithTLS(cfg.UniFiURL, cfg.UniFiUsername, cfg.UniFiPassword, cfg.UniFiSite, data, logger, cfg.UniFiInsecureTLS)
 		go client.Run(ctx, cfg.PollInterval)
 	}
 	if cfg.HAURL != "" || cfg.HAToken != "" {

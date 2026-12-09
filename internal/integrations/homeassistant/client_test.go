@@ -21,6 +21,7 @@ func TestBuildSnapshotIncludesZHAEntitiesAndParentAssociation(t *testing.T) {
 		{ID: "parent", Name: "ZHA Coordinator", Identifiers: [][]string{{"zha", "0x0001"}}},
 		{ID: "child", NameByUser: "Motion sensor", ViaDeviceID: "parent", Identifiers: [][]string{{"zha", "0x0002"}}},
 		{ID: "other", Name: "Unrelated device", Identifiers: [][]string{{"hue", "bridge"}}},
+		{ID: "network", Name: "UniFi Access Point", Connections: [][]string{{"mac", "11:22:33:44:55:66"}}},
 	}
 	entities := []registryEntity{
 		{EntityID: "sensor.coordinator_status", DeviceID: "parent", Platform: "zha"},

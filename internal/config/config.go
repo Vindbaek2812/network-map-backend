@@ -11,33 +11,39 @@ import (
 )
 
 type Config struct {
-	HTTPAddress   string
-	PollInterval  time.Duration
-	UniFiURL      string
-	UniFiUsername string
-	UniFiPassword string
-	UniFiSite     string
-	HAURL         string
-	HAToken       string
-	HARefresh     time.Duration
-	CORSOrigins   []string
+	HTTPAddress      string
+	PollInterval     time.Duration
+	UniFiURL         string
+	UniFiUsername    string
+	UniFiPassword    string
+	UniFiSite        string
+	HAURL            string
+	HAToken          string
+	HARefresh        time.Duration
+	UniFiInsecureTLS bool
+	CORSOrigins      []string
 }
 
 func Load() (Config, error) {
 	if err := loadEnvFile(".env"); err != nil {
 		return Config{}, fmt.Errorf("load .env: %w", err)
 	}
+	insecureTLS, err := strconv.ParseBool(env("UNIFI_INSECURE_TLS", "false"))
+	if err != nil {
+		return Config{}, fmt.Errorf("UNIFI_INSECURE_TLS must be true or false")
+	}
 	return Config{
-		HTTPAddress:   env("HTTP_ADDRESS", ":8080"),
-		PollInterval:  durationEnv("POLL_INTERVAL", 30*time.Second),
-		UniFiURL:      strings.TrimRight(os.Getenv("UNIFI_URL"), "/"),
-		UniFiUsername: os.Getenv("UNIFI_USERNAME"),
-		UniFiPassword: os.Getenv("UNIFI_PASSWORD"),
-		UniFiSite:     env("UNIFI_SITE", "default"),
-		HAURL:         strings.TrimRight(os.Getenv("HA_URL"), "/"),
-		HAToken:       os.Getenv("HA_TOKEN"),
-		HARefresh:     durationEnv("HA_REFRESH_INTERVAL", 5*time.Minute),
-		CORSOrigins:   splitCSV(env("CORS_ALLOWED_ORIGINS", "*")),
+		HTTPAddress:      env("HTTP_ADDRESS", ":8080"),
+		PollInterval:     durationEnv("POLL_INTERVAL", 30*time.Second),
+		UniFiURL:         strings.TrimRight(os.Getenv("UNIFI_URL"), "/"),
+		UniFiUsername:    os.Getenv("UNIFI_USERNAME"),
+		UniFiPassword:    os.Getenv("UNIFI_PASSWORD"),
+		UniFiSite:        env("UNIFI_SITE", "default"),
+		HAURL:            strings.TrimRight(os.Getenv("HA_URL"), "/"),
+		HAToken:          os.Getenv("HA_TOKEN"),
+		HARefresh:        durationEnv("HA_REFRESH_INTERVAL", 5*time.Minute),
+		UniFiInsecureTLS: insecureTLS,
+		CORSOrigins:      splitCSV(env("CORS_ALLOWED_ORIGINS", "*")),
 	}, nil
 }
 
